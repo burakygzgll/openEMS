@@ -50,7 +50,14 @@ to what a user notices, in a few lines; the details belong in the commit.
   and metal thinner than a cell (a trace between two mesh planes, a tilted
   sheet) a surface without gaps on the nearest mesh planes. A soft source next
   to such metal can lose edges to it, unless the source has the higher
-  priority. Not for conducting sheets; needs the CSXCAD of this release.
+  priority. Needs the CSXCAD of this release.
+- `ConductingSheet` models the loss of solid conductors too. Bodies, and tilted
+  or curved sheets, which were lossless, get the loss of their surface; they
+  are meshed like seamless metal. `Roughness` (Python `roughness`, the rms
+  height in m) adds the loss of a rough surface, also on a flat trace. The
+  `Thickness` counts for a conductor that does not fill a cell, so a trace can
+  be flat or drawn with any thickness; draw a rough body up to the top of its
+  roughness, four times the rms height above the mean surface.
 
 ### Changed
 
@@ -175,12 +182,10 @@ to what a user notices, in a few lines; the details belong in the commit.
 - A dispersive material (Drude, Lorentz, Debye) across the first alpha line of
   a closed cylindrical mesh was missing there: the fields were wrong, and with
   a Drude or Lorentz material they could grow without bound.
-- A conducting sheet with a zero conductivity or thickness, or with a 3D
-  primitive, reports its fallback to PEC once, not once for every mesh edge.
-- A conducting sheet on a revolved polygon falls back to PEC, like other
-  curved sheets, instead of being modelled as a flat sheet. On a flat open
-  polyhedron in a mesh plane, e.g. from an STL file, it gets the sheet model
-  instead of PEC.
+- A conducting sheet with a zero conductivity or thickness reports its fallback
+  to PEC once, not once for every mesh edge.
+- A conducting sheet on a flat open polyhedron in a mesh plane, e.g. from an
+  STL file, gets the sheet model instead of PEC.
 - A cylindrical simulation with a multi-grid changed the mesh of the script:
   on a closed mesh a second `Run()` failed, and after a failed setup the next
   one simulated only the inner part.

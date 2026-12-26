@@ -18,6 +18,7 @@
 #include "operator_ext_conductingsheet.h"
 #include "tools/arraylib/array_nijk.h"
 #include "tools/constants.h"
+#include "operator_ext_surfaceimpedance.h"
 #include "cond_sheet_parameter.h"
 
 #include "CSPropConductingSheet.h"
@@ -104,8 +105,9 @@ bool Operator_Ext_ConductingSheet::BuildExtension()
 					{
 						if (cs_sheet==NULL)
 							return false; //sanity check, this should never happen
-						// the sheet model needs a sheet in a mesh plane, not a curved or tilted one
-						if ((cs_sheet->GetDimension()!=2) || (cs_sheet->GetBoundBoxDimension()!=2))
+						if (Operator_Ext_SurfaceImpedance::IsHandled(m_Op, cs_sheet))
+							continue;
+						if (cs_sheet->GetDimension()!=2)
 						{
 							notPlanar.insert(cs_sheet->GetID());
 							m_Op->SetVV(n,pos[0],pos[1],pos[2], 0 );
@@ -155,8 +157,8 @@ bool Operator_Ext_ConductingSheet::BuildExtension()
 	for (unsigned int id : notPlanar)
 	{
 		CSPrimitives* prim = m_Op->GetGeometryCSX()->GetPrimitiveByID(id);
-		cerr << "Operator_Ext_ConductingSheet::BuildExtension: A conducting sheet primitive (ID: " << id << ") is not a sheet in a mesh plane (dimension: "
-		     << prim->GetDimension() << ", of its bounding box: " << prim->GetBoundBoxDimension() << "), fallback to PEC!" << endl;
+		cerr << "Operator_Ext_ConductingSheet::BuildExtension: A conducting sheet primitive (ID: " << id << ") has no surface (dimension: "
+		     << prim->GetDimension() << "), fallback to PEC!" << endl;
 	}
 	for (unsigned int id : zeroValue)
 		cerr << "Operator_Ext_ConductingSheet::BuildExtension: Warning: Zero conductivity or thickness in conducting sheet \"" << m_Op->GetGeometryCSX()->GetProperty(id)->GetName() << "\"... fallback to PEC!" << endl;
